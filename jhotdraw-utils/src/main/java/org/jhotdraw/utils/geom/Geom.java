@@ -60,14 +60,7 @@ public final class Geom {
    */
   public static boolean lineContainsPoint(
       double x1, double y1, double x2, double y2, double px, double py, double tolerance) {
-    Rectangle2D.Double r = new Rectangle2D.Double(x1, y1, 0, 0);
-    r.add(x2, y2);
-    double grow = max(2, (int) ceil(tolerance));
-    r.x -= grow;
-    r.y -= grow;
-    r.width += grow * 2;
-    r.height += grow * 2;
-    if (!r.contains(px, py)) {
+    if (!isInsideGrownBounds(x1, y1, x2, y2, px, py, tolerance)) {
       return false;
     }
     double a, b, x, y;
@@ -82,6 +75,22 @@ public final class Geom {
     x = (py - b) / a;
     y = a * px + b;
     return (min(abs(x - px), abs(y - py)) <= tolerance);
+  }
+
+  /**
+   * Quick check: is the point inside the bounding box of the line, made a bit bigger by the
+   * tolerance (at least 2 units on each side)?
+   */
+  private static boolean isInsideGrownBounds(
+      double x1, double y1, double x2, double y2, double px, double py, double tolerance) {
+    Rectangle2D.Double r = new Rectangle2D.Double(x1, y1, 0, 0);
+    r.add(x2, y2);
+    double grow = max(2, (int) ceil(tolerance));
+    r.x -= grow;
+    r.y -= grow;
+    r.width += grow * 2;
+    r.height += grow * 2;
+    return r.contains(px, py);
   }
 
   /** The bitmask that indicates that a point lies above the rectangle. */
